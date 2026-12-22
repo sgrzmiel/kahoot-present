@@ -272,6 +272,7 @@
         h('img', { class: 'wordmark', src: 'brand/wordmark.svg', alt: 'Kahoot!', width: 203, height: 63 }),
         h('h1', { html: fmt(P.pickerTitle || 'Choose your Kahoot!') }),
         P.pickerLine ? h('p', null, P.pickerLine) : null),
+      fsButton('pfs'),
       grid);
     swap(page);
     $$('.rv', page).forEach(reveal);
@@ -296,7 +297,7 @@
       h('button', { class: 'back', onclick: () => go(null), html: ICON.back + '<span>All audiences</span>' }),
       h('div', { class: 'title' }, lockup(m)),
       h('span', { class: 'spacer' }),
-      segSwitch());
+      segSwitch(), fsButton('hfs'));
     const grid = h('div', { class: 'bento', role: 'list', style: { '--cols': cols } });
     d.sections.forEach((sec, i) => {
       const t = sec.tile || {};
@@ -384,7 +385,7 @@
         h('span', { class: 'sep', 'aria-hidden': 'true' }, '/'),
         crumbHere = h('span', { class: 'here' })),
       h('span', { class: 'spacer' }),
-      fsBtn = FS_OK ? h('button', { class: 'round fs', 'aria-label': 'Full screen', title: 'Full screen (F)', html: ICON.full, onclick: toggleFS }) : null,
+      fsButton(),
       h('button', { class: 'round close', 'aria-label': 'Close and return to the overview', title: 'Close (Esc)', html: ICON.close, onclick: closeScene }));
     tabs = h('nav', { class: 'tabs', 'aria-label': 'Sections' });
     ind = h('span', { class: 'ind', 'aria-hidden': 'true' });
@@ -672,7 +673,13 @@
     return null;
   })();
   /* full screen: Fullscreen API (inside an iframe the host must allow it; if it refuses we ask the host via postMessage) */
-  var fsBtn = null;
+  const fsBtns = new Set();
+  function fsButton(cls) {
+    if (!FS_OK) return null;
+    const b = h('button', { class: 'round fs ' + (cls || ''), 'aria-label': 'Full screen', title: 'Full screen (F)', html: ICON.full, onclick: toggleFS });
+    fsBtns.add(b); fsSync();
+    return b;
+  }
   const FS_OK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
   function toggleFS() {
@@ -684,8 +691,9 @@
       if (r && r.catch) r.catch(() => toParent('fullscreen-request', {}));
     } catch (e) { toParent('fullscreen-request', {}); }
   }
-  const fsSync = () => { const on = !!fsEl(); document.documentElement.classList.toggle('is-fs', on); if (fsBtn) { fsBtn.innerHTML = on ? ICON.exit : ICON.full; fsBtn.title = on ? 'Exit full screen (F)' : 'Full screen (F)'; fsBtn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); } };
-  document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
+  const fsSync = () => { const on = !!fsEl(); document.documentElement.classList.toggle('is-fs', on); fsBtns.forEach(b => { b.innerHTML = on ? ICON.exit : ICON.full; b.title = on ? 'Exit full screen (F)' : 'Full screen (F)'; b.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); }); };
+  const fsChanged = () => { fsBtns.forEach(b => { if (!b.isConnected) fsBtns.delete(b); }); fsSync(); };
+  document.addEventListener('fullscreenchange', fsChanged); document.addEventListener('webkitfullscreenchange', fsChanged);
   function toParent(type, data) {
     if (!parentOrigin) return;
     try { window.parent.postMessage(Object.assign({ source: 'kahoot-present', v: 1, type }, data), parentOrigin); } catch (e) { /* never break the page */ }
