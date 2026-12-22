@@ -384,6 +384,7 @@
         h('span', { class: 'sep', 'aria-hidden': 'true' }, '/'),
         crumbHere = h('span', { class: 'here' })),
       h('span', { class: 'spacer' }),
+      fsBtn = FS_OK ? h('button', { class: 'round fs', 'aria-label': 'Full screen', title: 'Full screen (F)', html: ICON.full, onclick: toggleFS }) : null,
       h('button', { class: 'round close', 'aria-label': 'Close and return to the overview', title: 'Close (Esc)', html: ICON.close, onclick: closeScene }));
     tabs = h('nav', { class: 'tabs', 'aria-label': 'Sections' });
     ind = h('span', { class: 'ind', 'aria-hidden': 'true' });
@@ -397,7 +398,7 @@
     prevBtn = h('button', { class: 'round', 'aria-label': 'Previous', title: 'Previous (←)', html: ICON.prev, onclick: () => step(-1) });
     nextBtn = h('button', { class: 'round', 'aria-label': 'Next', title: 'Next (→)', html: ICON.next, onclick: () => step(1) });
     live = h('div', { class: 'sr', 'aria-live': 'polite' });
-    hintEl = h('div', { class: 'hint', 'aria-hidden': 'true', html: '<kbd>←</kbd> <kbd>→</kbd> to move · <kbd>Esc</kbd> to close' });
+    hintEl = h('div', { class: 'hint', 'aria-hidden': 'true', html: '<kbd>←</kbd> <kbd>→</kbd> to move · <kbd>F</kbd> full screen · <kbd>Esc</kbd> to close' });
     scene.append(stage, top, h('div', { class: 'dock' }, prevBtn, tabs, nextBtn), hintEl, live);
     app.append(scene);
     // Swipe between slides: touch and mouse drag (with live follow), plus trackpad two-finger swipe.
@@ -670,6 +671,21 @@
     try { const o = new URL(document.referrer).origin; if (ORIGIN_OK.test(o)) return o; } catch (e) { /* ignore */ }
     return null;
   })();
+  /* full screen: Fullscreen API (inside an iframe the host must allow it; if it refuses we ask the host via postMessage) */
+  var fsBtn = null;
+  const FS_OK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function toggleFS() {
+    if (!FS_OK) return;
+    if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+    try {
+      const r = req.call(el, { navigationUI: 'hide' });
+      if (r && r.catch) r.catch(() => toParent('fullscreen-request', {}));
+    } catch (e) { toParent('fullscreen-request', {}); }
+  }
+  const fsSync = () => { const on = !!fsEl(); document.documentElement.classList.toggle('is-fs', on); if (fsBtn) { fsBtn.innerHTML = on ? ICON.exit : ICON.full; fsBtn.title = on ? 'Exit full screen (F)' : 'Full screen (F)'; fsBtn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); } };
+  document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
   function toParent(type, data) {
     if (!parentOrigin) return;
     try { window.parent.postMessage(Object.assign({ source: 'kahoot-present', v: 1, type }, data), parentOrigin); } catch (e) { /* never break the page */ }
@@ -723,6 +739,7 @@
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     const open = scene && scene.classList.contains('open');
     const k = e.key;
+    if ((k === 'f' || k === 'F') && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); toggleFS(); return; }
     if (open) {
       if (k === 'Escape') { e.preventDefault(); closeScene(); }
       else if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !/BUTTON|A/.test(e.target.tagName))) { e.preventDefault(); step(1); }

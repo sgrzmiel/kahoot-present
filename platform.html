@@ -93,6 +93,7 @@
 <div class="size" id="sz"></div>
 <script>
   const q = new URLSearchParams(location.search), f = document.getElementById('f'), sel = document.getElementById('seg');
+  addEventListener('message', e => { if (e.source === f.contentWindow && e.data && e.data.source === 'kahoot-present' && e.data.type === 'fullscreen-request') { (f.requestFullscreen || f.webkitRequestFullscreen || (() => {})).call(f); } });
   const load = seg => { const p = new URLSearchParams(location.search); seg ? p.set('segment', seg) : p.delete('segment'); const qs = p.toString(); f.src = 'index.html' + (qs ? '?' + qs : '') + location.hash; };
   sel.value = q.get('segment') || '';
   sel.onchange = () => { const u = new URL(location.href); sel.value ? u.searchParams.set('segment', sel.value) : u.searchParams.delete('segment'); u.hash = ''; history.replaceState(null, '', u); load(sel.value); };

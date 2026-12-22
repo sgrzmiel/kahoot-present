@@ -259,7 +259,8 @@ picture { display: block; }
 .crumb .here { color: var(--ink); white-space: nowrap; }
 .crumb .count { font-weight: 500; white-space: nowrap; }
 .stop .spacer { flex: 1; }
-.close { width: 2.1rem; height: 2.1rem; }
+.close, .fs { width: 2.1rem; height: 2.1rem; }
+.stop .fs { margin-right: 0.35rem; }
 .stage { position: absolute; inset: 0; overflow: hidden; }
 .beat {
   position: absolute; inset: 0; display: grid; opacity: 0; visibility: hidden;
@@ -397,8 +398,8 @@ picture { display: block; }
     width: min(var(--mw), 100vw - 40rem, (100vh - 13rem) * var(--par, 1.5)); aspect-ratio: var(--par, 1.5); border-radius: var(--r-tile); overflow: hidden; }
   .l-photo::after { display: none; }
   .l-photo .txt { max-width: 28rem; }
-  .scene.ondark .close { background: rgba(255,255,255,.16); }
-  .scene.ondark .close:hover { background: rgba(255,255,255,.28); }
+  .scene.ondark .close, .scene.ondark .fs { background: rgba(255,255,255,.16); }
+  .scene.ondark .close:hover, .scene.ondark .fs:hover { background: rgba(255,255,255,.28); }
 }
 .l-photo .viz img { object-fit: cover; }
 .l-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.68) 0%, rgba(0,0,0,.52) 30%, rgba(0,0,0,.18) 54%, rgba(0,0,0,0) 70%); pointer-events: none; }
@@ -567,8 +568,8 @@ picture { display: block; }
 .scene.ondark .crumb .lockup.w { display: block; }
 .scene.ondark .crumb .suffix { color: #fff; }
 .scene.ondark .crumb button:hover { background: rgba(255,255,255,.16); }
-.scene.ondark .close { background: rgba(0,0,0,.28); color: #fff; backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4); }
-.scene.ondark .close:hover { background: rgba(0,0,0,.42); }
+.scene.ondark .close, .scene.ondark .fs { background: rgba(0,0,0,.28); color: #fff; backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4); }
+.scene.ondark .close:hover, .scene.ondark .fs:hover { background: rgba(0,0,0,.42); }
 .scene.ondark .crumb { text-shadow: 0 0 .6rem rgba(0,0,0,.35); }
 .scene.ondark .hint { color: rgba(255,255,255,.8); }
 /* badges: whole badge, fixed height, never upscaled beyond the row */
@@ -726,7 +727,7 @@ body { overflow-x: clip; }
 }
 /* coarse pointers: every control is at least 44px */
 @media (pointer: coarse) {
-  .close { width: max(44px, 2.6rem); height: max(44px, 2.6rem); }
+  .close, .fs { width: max(44px, 2.6rem); height: max(44px, 2.6rem); }
   .dock .round, .gnav .round { width: max(44px, 2.6rem); height: max(44px, 2.6rem); }
   .tab { padding-block: 0.75rem; min-height: 44px; }
   .bhead .back { min-height: 44px; min-width: 44px; justify-content: center; }
@@ -747,6 +748,7 @@ body { overflow-x: clip; }
 }
 
 @media (pointer: coarse) { .hint { display: none; } }
+.stop .fs svg { stroke-width: 2.2; }
 @media (max-aspect-ratio: 1/1), (max-aspect-ratio: 5/4) and (max-width: 1000px), (max-width: 900px) {
   .gal { padding-left: 1.6rem; padding-right: 1.6rem; scroll-snap-type: x proximity; }
   .gcard { scroll-snap-align: start; }
